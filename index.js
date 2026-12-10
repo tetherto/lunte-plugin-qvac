@@ -33,6 +33,7 @@ import { preferAlike } from './lib/rules/prefer-alike.js'
 import { preferNarrowingCheck } from './lib/rules/prefer-narrowing-check.js'
 import { noHandRolledGuard } from './lib/rules/no-hand-rolled-guard.js'
 import { noTestInternals } from './lib/rules/no-test-internals.js'
+import { noBuiltinInBundle } from './lib/rules/no-builtin-in-bundle.js'
 
 export const rules = [
   noConditionalSpread,
@@ -69,5 +70,6 @@ export const rules = [
   preferAlike,
   preferNarrowingCheck,
   noHandRolledGuard,
-  noTestInternals
+  noTestInternals,
+  noBuiltinInBundle
 ]

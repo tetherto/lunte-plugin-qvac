@@ -1,6 +1,6 @@
 {
   "name": "lunte-plugin-qvac",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Lunte rules for the QVAC house style",
   "type": "module",
   "main": "index.js",
@@ -17,6 +17,15 @@
     "index.d.ts",
     "lib"
   ],
+  "imports": {
+    "process": {
+      "bare": "bare-process",
+      "default": "process"
+    }
+  },
+  "dependencies": {
+    "bare-process": "^4"
+  },
   "peerDependencies": {
     "lunte": "^1.8.6"
   },
