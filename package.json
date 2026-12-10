@@ -17,6 +17,15 @@
     "index.d.ts",
     "lib"
   ],
+  "imports": {
+    "process": {
+      "bare": "bare-process",
+      "default": "process"
+    }
+  },
+  "dependencies": {
+    "bare-process": "^4"
+  },
   "peerDependencies": {
     "lunte": "^1.8.6"
   },

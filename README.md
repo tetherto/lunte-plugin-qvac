@@ -567,10 +567,13 @@ core._swarm.destroy() // lunte-disable-line qvac/no-test-internals -- no API dro
 
 Metro and the browser bundlers have no `fs`, `path` or any other built-in. A file they bundle fails
 the host's build the moment it, or anything it imports, reaches for one, and a lint over that file
-alone cannot see the import two files away. List the files the bundle ships in `files` (a trailing
-slash covers a directory); each may import a built-in never, and a relative file only from the list,
-so the list is closed under imports and the reaching import is the one flagged. Type-only imports
-are erased before the bundler runs and pass. With nothing listed the rule checks nothing.
+alone cannot see the import two files away. List the files the bundle ships in `files`, relative to
+the directory lunte runs from (a trailing slash covers a directory); each may import a built-in
+never, and a relative file only from the list, so the list is closed under relative imports and the
+reaching import is the one flagged. A `#` import is mapped by the package manifest, which the rule
+does not read, so it is flagged unless the specifier itself is listed. Packages pass; what they reach
+is the bundler's to find. Type-only imports are erased before the bundler runs and pass. With nothing
+listed the rule checks nothing.
 
 ```json
 {
@@ -584,6 +587,7 @@ are erased before the bundler runs and pass. With nothing listed the rule checks
 // lib/models/catalog.ts
 import fs from 'fs' // flagged
 import { exists } from './disk.ts' // flagged: disk.ts is not in files
+import { lookup } from '#dns' // flagged: not listed
 import { MODELS } from '../renderer/models.ts' // ok
 import type { Stats } from 'fs' // ok: erased
 ```

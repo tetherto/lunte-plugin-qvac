@@ -1,4 +1,5 @@
 import test from 'brittle'
+import process from 'process'
 
 import { lint } from './helpers/lint.js'
 
@@ -48,7 +49,7 @@ test('only the listed files and directories are checked; nothing listed, nothing
   const inDir = await lint(source, { rule, filePath: 'lib/renderer/view.ts', options: [{ files }] })
   const absolute = await lint(source, {
     rule,
-    filePath: 'C:\\repo\\lib\\models\\catalog.ts',
+    filePath: `${process.cwd()}/lib/models/catalog.ts`,
     options: [{ files }]
   })
 
@@ -57,6 +58,33 @@ test('only the listed files and directories are checked; nothing listed, nothing
   t.alike(listed.lines, [1])
   t.alike(inDir.lines, [1])
   t.alike(absolute.lines, [1])
+})
+
+test('a directory entry matches from the cwd, not anywhere in the absolute path', async (t) => {
+  const source = "import fs from 'fs'\n"
+  const options = [{ files: ['src/'] }]
+  const above = await lint(source, { rule, filePath: '/home/me/src/app/scripts/build.ts', options })
+  const under = await lint(source, { rule, filePath: `${process.cwd()}/src/app.ts`, options })
+
+  t.alike(above.lines, [])
+  t.alike(under.lines, [1])
+})
+
+test('a # import is flagged unless the specifier is listed', async (t) => {
+  const source = "import { lookup } from '#dns'\nimport { fetch } from '#fetch'\n"
+  const flagged = await lint(source, {
+    rule,
+    filePath: 'lib/models/catalog.ts',
+    options: [{ files }]
+  })
+  const listed = await lint(source, {
+    rule,
+    filePath: 'lib/models/catalog.ts',
+    options: [{ files: [...files, '#fetch'] }]
+  })
+
+  t.alike(flagged.lines, [1, 2])
+  t.alike(listed.lines, [1])
 })
 
 test('a listed file imports relative files only from the list', async (t) => {
