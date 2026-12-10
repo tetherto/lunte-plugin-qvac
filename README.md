@@ -86,6 +86,7 @@ devices and external processes.
 | [`qvac/prefer-narrowing-check`](#qvacprefer-narrowing-check)           | `!!x` instead of `Boolean(x) &&`, `x?.y` instead of `x ? x.y : null`. Autofix.                                                                 |
 | [`qvac/no-hand-rolled-guard`](#qvacno-hand-rolled-guard)               | Import the shared `isRecord` and error-message guards (option: `home`).                                                                        |
 | [`qvac/no-test-internals`](#qvacno-test-internals)                     | In tests, no prototype patches, no `_private` members off `this`, no `Reflect` with a `'_…'` key.                                              |
+| [`qvac/no-builtin-in-bundle`](#qvacno-builtin-in-bundle)               | The files a React Native or browser bundle ships import no built-in module, and only each other (option: `files`).                             |
 
 ## Rule details
 
@@ -560,6 +561,31 @@ internals throughout, and say why after `--`, which lunte passes over:
 
 ```ts
 core._swarm.destroy() // lunte-disable-line qvac/no-test-internals -- no API drops the swarm
+```
+
+### qvac/no-builtin-in-bundle
+
+Metro and the browser bundlers have no `fs`, `path` or any other built-in. A file they bundle fails
+the host's build the moment it, or anything it imports, reaches for one, and a lint over that file
+alone cannot see the import two files away. List the files the bundle ships in `files` (a trailing
+slash covers a directory); each may import a built-in never, and a relative file only from the list,
+so the list is closed under imports and the reaching import is the one flagged. Type-only imports
+are erased before the bundler runs and pass. With nothing listed the rule checks nothing.
+
+```json
+{
+  "rules": {
+    "qvac/no-builtin-in-bundle": ["error", { "files": ["lib/models/catalog.ts", "lib/renderer/"] }]
+  }
+}
+```
+
+```ts
+// lib/models/catalog.ts
+import fs from 'fs' // flagged
+import { exists } from './disk.ts' // flagged: disk.ts is not in files
+import { MODELS } from '../renderer/models.ts' // ok
+import type { Stats } from 'fs' // ok: erased
 ```
 
 ## License
